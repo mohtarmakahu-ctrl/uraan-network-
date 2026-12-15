@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uraan Network | Learn, Resell & Earn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f3f4f6; }
+    .glass { background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); }
+    .hidden-sec { display: none !important; }
+  </style>
+</head>
+<body class="text-gray-800 pb-20">
+
+  <header class="bg-gradient-to-r from-emerald-700 to-teal-600 text-white p-4 shadow-md sticky top-0 z-40">
+    <div class="max-w-3xl mx-auto flex justify-between items-center">
+      <div>
+        <h1 class="text-xl font-bold tracking-wide">🚀 Uraan Network</h1>
+        <p class="text-xs text-emerald-100">Training • Product Reselling • Games</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openAdminPrompt()" class="text-xs bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-full font-semibold">Admin</button>
+        <button id="logoutBtn" onclick="logoutUser()" class="hidden-sec text-xs bg-red-500 hover:bg-red-600 px-3 py-1.5 rounded-full font-semibold">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto p-4">
+    <section id="authSection" class="glass rounded-2xl shadow-lg p-6 mt-4 border border-gray-100">
+      <div class="flex border-b mb-5">
+        <button id="tabLogin" onclick="switchAuthTab('login')" class="w-1/2 pb-3 font-bold text-emerald-700 border-b-2 border-emerald-700">Login</button>
+        <button id="tabRegister" onclick="switchAuthTab('register')" class="w-1/2 pb-3 font-semibold text-gray-400">Create Account</button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Mobile Number (e.g. 03001234567)</label>
+          <input type="tel" id="loginPhone" required placeholder="03XXXXXXXXX" class="w-full p-3 border rounded-xl focus:outline-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Password</label>
+          <input type="password" id="loginPass" required placeholder="••••••••" class="w-full p-3 border rounded-xl focus:outline-emerald-600" />
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow">Login to Uraan Network</button>
+      </form>
+
+      <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4 hidden-sec">
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Full Name</label>
+          <input type="text" id="regName" required placeholder="Apna poora naam likhein" class="w-full p-3 border rounded-xl focus:outline-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Mobile Number</label>
+          <input type="tel" id="regPhone" required placeholder="03XXXXXXXXX" class="w-full p-3 border rounded-xl focus:outline-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Password</label>
+          <input type="password" id="regPass" required placeholder="Strong password banayein" class="w-full p-3 border rounded-xl focus:outline-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Referral Code (Optional)</label>
+          <input type="text" id="regRef" placeholder="Agar kisi ne invite kiya hai" class="w-full p-3 border rounded-xl focus:outline-emerald-600" />
+        </div>
+        <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-xl shadow">Register Account</button>
+      </form>
+    </section>
+
+    <section id="userDashboard" class="hidden-sec space-y-5 mt-2">
+      <div class="bg-gradient-to-br from-gray-900 to-gray-800 text-white rounded-2xl p-5 shadow-lg">
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="text-xs text-gray-400">Welcome back,</p>
+            <h2 id="dashUserName" class="text-lg font-bold">User</h2>
+            <p id="dashUserPhone" class="text-xs text-gray-300 mt-0.5">03000000000</p>
+          </div>
+          <span id="dashPlanBadge" class="bg-amber-500 text-gray-900 text-xs font-extrabold px-3 py-1 rounded-full">Free / No Plan</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-gray-700">
+          <div>
+            <p class="text-xs text-gray-400">Available Balance</p>
+            <p class="text-2xl font-extrabold text-emerald-400">Rs. <span id="dashBalance">0</span></p>
+          </div>
+          <div>
+            <p class="text-xs text-gray-400">Your Referral Code</p>
+            <div class="flex items-center gap-2 mt-1">
+              <span id="dashRefCode" class="font-mono bg-gray-700 px-2.5 py-1 rounded text-sm font-bold">---</span>
+              <button onclick="copyRefLink()" class="text-xs bg-emerald-600 px-2.5 py-1 rounded font-semibold">Copy Link</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-4 gap-2 bg-white p-1.5 rounded-xl shadow-sm border">
+        <button onclick="showUserTab('plansTab')" class="u-tab bg-emerald-600 text-white py-2 rounded-lg text-xs font-bold">Plans & Pay</button>
+        <button onclick="showUserTab('trainingTab')" class="u-tab text-gray-600 py-2 rounded-lg text-xs font-bold">Training</button>
+        <button onclick="showUserTab('resellTab')" class="u-tab text-gray-600 py-2 rounded-lg text-xs font-bold">Reselling</button>
+        <button onclick="showUserTab('gamesTab')" class="u-tab text-gray-600 py-2 rounded-lg text-xs font-bold">Games</button>
+      </div>
+
+      <div id="plansTab" class="u-panel space-y-4">
+        <h3 class="font-bold text-base text-gray-800">1. Apna Plan Chunein</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div onclick="selectPlan('Basic', 500)" class="cursor-pointer bg-white p-4 rounded-xl border-2 border-gray-200 hover:border-emerald-600 shadow-sm">
+            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">BASIC</span>
+            <p class="text-2xl font-extrabold mt-2">500 <span class="text-xs font-normal">PKR</span></p>
+            <ul class="text-xs text-gray-600 mt-2 space-y-1">
+              <li>✓ Basic Training Access</li>
+              <li>✓ Reselling Catalog</li>
+              <li>✓ 100 PKR Referral Bonus</li>
+            </ul>
+          </div>
+          <div onclick="selectPlan('Standard', 1000)" class="cursor-pointer bg-white p-4 rounded-xl border-2 border-emerald-500 shadow-sm relative">
+            <span class="absolute top-2 right-2 text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded-full">POPULAR</span>
+            <span class="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded">STANDARD</span>
+            <p class="text-2xl font-extrabold mt-2">1,000 <span class="text-xs font-normal">PKR</span></p>
+            <ul class="text-xs text-gray-600 mt-2 space-y-1">
+              <li>✓ Full Training + Reselling</li>
+              <li>✓ Daily Spin & Games</li>
+              <li>✓ 250 PKR Referral Bonus</li>
+            </ul>
+          </div>
+          <div onclick="selectPlan('Pro', 1500)" class="cursor-pointer bg-white p-4 rounded-xl border-2 border-gray-200 hover:border-amber-500 shadow-sm">
+            <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">PRO</span>
+            <p class="text-2xl font-extrabold mt-2">1,500 <span class="text-xs font-normal">PKR</span></p>
+            <ul class="text-xs text-gray-600 mt-2 space-y-1">
+              <li>✓ VIP Training & Mentorship</li>
+              <li>✓ High-Margin Reselling</li>
+              <li>✓ 400 PKR Referral Bonus</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-2">
+          <h4 class="font-bold text-sm text-amber-900">2. JazzCash Account Details</h4>
+          <p class="text-xs text-amber-800">Selected Plan ki raqam neeche diye gaye JazzCash account par bhejein aur payment proof submit karein:</p>
+          <div class="bg-white p-3 rounded-xl border border-amber-200 flex justify-between items-center">
+            <div>
+              <p class="text-xs text-gray-500">Account Title: <strong class="text-gray-900">Shagufta Parveen</strong></p>
+              <p class="text-base font-extrabold text-red-600 tracking-wider">03709209740</p>
+              <p class="text-[11px] text-gray-500">Bank / Wallet: <strong>JazzCash</strong></p>
+            </div>
+            <button onclick="copyJazzCash()" class="bg-red-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Copy Number</button>
+          </div>
+        </div>
+
+        <form onsubmit="submitDeposit(event)" class="bg-white p-5 rounded-2xl shadow-sm border space-y-3">
+          <h4 class="font-bold text-sm text-gray-800">3. Payment Verification Form</h4>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">Selected Plan</label>
+              <input type="text" id="depPlan" readonly value="Standard" class="w-full p-2.5 bg-gray-100 border rounded-xl text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">Amount (PKR)</label>
+              <input type="number" id="depAmount" readonly value="1000" class="w-full p-2.5 bg-gray-100 border rounded-xl text-sm font-bold" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Sender Account Name</label>
+            <input type="text" id="depSenderName" required placeholder="Jis account se paise bheje uska naam" class="w-full p-2.5 border rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Sender Mobile Number</label>
+            <input type="tel" id="depSenderPhone" required placeholder="03XXXXXXXXX" class="w-full p-2.5 border rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Transaction ID (TID)</label>
+            <input type="text" id="depTid" required placeholder="JazzCash SMS wali TID likhein" class="w-full p-2.5 border rounded-xl text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Upload Payment Screenshot</label>
+            <input type="file" id="depScreenshot" accept="image/*" required class="w-full p-2 border rounded-xl text-xs bg-gray-50" />
+          </div>
+          <button id="depSubmitBtn" type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow">Submit Payment Proof</button>
+        </form>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm border">
+          <h4 class="font-bold text-sm mb-3">Aapki Payment Requests</h4>
+          <div id="userDepositsList" class="space-y-2 text-xs text-gray-600">Loading...</div>
+        </div>
+      </div>
+
+      <div id="trainingTab" class="u-panel hidden-sec space-y-3">
+        <div class="bg-white p-4 rounded-2xl border shadow-sm">
+          <h3 class="font-bold text-base text-emerald-800">🎓 Online Earning & Reselling Training</h3>
+          <p class="text-xs text-gray-500 mt-1">Apni skills seekhein aur WhatsApp/Facebook par products bech kar rozana kamayein.</p>
+        </div>
+        <div id="trainingList" class="space-y-3"></div>
+      </div>
+
+      <div id="resellTab" class="u-panel hidden-sec space-y-3">
+        <div class="bg-white p-4 rounded-2xl border shadow-sm">
+          <h3 class="font-bold text-base text-teal-800">🛍️ Reselling Products Catalog</h3>
+          <p class="text-xs text-gray-500 mt-1">Products ki details copy karein, apna munafa rakh kar customer ko bechein!</p>
+        </div>
+        <div id="productsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div id="gamesTab" class="u-panel hidden-sec space-y-4">
+        <div class="bg-white p-5 rounded-2xl border shadow-sm text-center space-y-3">
+          <h3 class="font-bold text-lg text-purple-800">🎮 Daily Lucky Spin</h3>
+          <p class="text-xs text-gray-600">Active Plan wale users rozana ek baar spin kar ke bonus jeet sakte hain!</p>
+          <div id="spinWheelBox" class="w-36 h-36 mx-auto rounded-full border-8 border-purple-600 flex items-center justify-center bg-purple-50 shadow-inner">
+            <span id="spinResultText" class="font-extrabold text-purple-800 text-sm">SPIN & WIN</span>
+          </div>
+          <button onclick="playLuckySpin()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-6 py-2.5 rounded-xl shadow">Spin Now</button>
+        </div>
+        <div id="extraGamesList" class="space-y-2"></div>
+      </div>
+    </section>
+    <!-- ================= ADMIN DASHBOARD ================= -->
+    <section id="adminDashboard" class="hidden-sec space-y-5 mt-2">
+      <div class="bg-gray-900 text-white p-4 rounded-2xl flex justify-between items-center shadow">
+        <div>
+          <h2 class="font-bold text-lg">🛡️ Admin Control Panel</h2>
+          <p class="text-xs text-gray-400">Uraan Network Management</p>
+        </div>
+        <button onclick="closeAdmin()" class="bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded-lg text-xs font-bold">Exit Admin</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-xl border">
+        <button onclick="showAdminTab('admDeposits')" class="a-tab bg-gray-900 text-white py-2 rounded-lg text-xs font-bold">Deposits</button>
+        <button onclick="showAdminTab('admProducts')" class="a-tab text-gray-600 py-2 rounded-lg text-xs font-bold">+ Product</button>
+        <button onclick="showAdminTab('admTraining')" class="a-tab text-gray-600 py-2 rounded-lg text-xs font-bold">+ Training/Game</button>
+      </div>
+
+      <div id="admDeposits" class="a-panel space-y-3">
+        <h3 class="font-bold text-sm">Pending & Recent Payments</h3>
+        <div id="adminDepositsList" class="space-y-3">Loading deposits...</div>
+      </div>
+
+      <div id="admProducts" class="a-panel hidden-sec space-y-4">
+        <form onsubmit="adminAddProduct(event)" class="bg-white p-4 rounded-2xl border space-y-3">
+          <h3 class="font-bold text-sm">Add New Reselling Product</h3>
+          <input type="text" id="prodTitle" required placeholder="Product Name (e.g. Ladies Watch)" class="w-full p-2.5 border rounded-xl text-sm" />
+          <input type="number" id="prodPrice" required placeholder="Wholesale Price (PKR)" class="w-full p-2.5 border rounded-xl text-sm" />
+          <input type="url" id="prodImg" placeholder="Image URL (Optional)" class="w-full p-2.5 border rounded-xl text-sm" />
+          <textarea id="prodDesc" required placeholder="Product description & details..." class="w-full p-2.5 border rounded-xl text-sm"></textarea>
+          <button type="submit" class="w-full bg-teal-600 text-white font-bold py-2.5 rounded-xl">Publish Product</button>
+        </form>
+        <div id="adminProductsList" class="space-y-2"></div>
+      </div>
+
+      <div id="admTraining" class="a-panel hidden-sec space-y-4">
+        <form onsubmit="adminAddResource(event)" class="bg-white p-4 rounded-2xl border space-y-3">
+          <h3 class="font-bold text-sm">Add Training Lesson or Game</h3>
+          <select id="resType" class="w-full p-2.5 border rounded-xl text-sm font-semibold">
+            <option value="training">Training Lesson</option>
+            <option value="game">Game Link</option>
+          </select>
+          <input type="text" id="resTitle" required placeholder="Title (e.g. WhatsApp Marketing Course)" class="w-full p-2.5 border rounded-xl text-sm" />
+          <input type="url" id="resLink" required placeholder="YouTube / Google Drive / Game Link" class="w-full p-2.5 border rounded-xl text-sm" />
+          <textarea id="resDesc" placeholder="Short note..." class="w-full p-2.5 border rounded-xl text-sm"></textarea>
+          <button type="submit" class="w-full bg-emerald-600 text-white font-bold py-2.5 rounded-xl">Add Item</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="imgModal" onclick="this.classList.add('hidden-sec')" class="hidden-sec fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <img id="modalImgSrc" src="" class="max-h-[85vh] max-w-full rounded-xl shadow-2xl border-2 border-white" />
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, query, where, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCEVPyXI6Y965wEd8zZnRDag6bm2SLFkoo",
+      authDomain: "uraan-network.firebaseapp.com",
+      projectId: "uraan-network",
+      storageBucket: "uraan-network.firebasestorage.app",
+      messagingSenderId: "707178526883",
+      appId: "1:707178526883:web:7222c497c48fea61d4aea6"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const ADMIN_PIN = "7860";
+
+    let currentUser = null;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("ref")) {
+      document.getElementById("regRef").value = urlParams.get("ref");
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const savedPhone = localStorage.getItem("uraan_user_phone");
+      if (savedPhone) {
+        await loadUserDashboard(savedPhone);
+      }
+    });
+
+    window.switchAuthTab = (tab) => {
+      const isLogin = tab === "login";
+      document.getElementById("loginForm").classList.toggle("hidden-sec", !isLogin);
+      document.getElementById("registerForm").classList.toggle("hidden-sec", isLogin);
+      document.getElementById("tabLogin").className = isLogin
+        ? "w-1/2 pb-3 font-bold text-emerald-700 border-b-2 border-emerald-700"
+        : "w-1/2 pb-3 font-semibold text-gray-400";
+      document.getElementById("tabRegister").className = !isLogin
+        ? "w-1/2 pb-3 font-bold text-emerald-700 border-b-2 border-emerald-700"
+        : "w-1/2 pb-3 font-semibold text-gray-400";
+    };
+
+    window.handleRegister = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const phone = document.getElementById("regPhone").value.trim();
+      const pass = document.getElementById("regPass").value.trim();
+      const referredBy = document.getElementById("regRef").value.trim().toUpperCase();
+
+      const userRef = doc(db, "users", phone);
+      const snap = await getDoc(userRef);
+      if (snap.exists()) {
+        alert("Yeh mobile number pehle se registered hai! Login karein.");
+        return;
+      }
+
+      const myRefCode = "URN" + phone.slice(-4) + Math.floor(10 + Math.random() * 89);
+
+      await setDoc(userRef, {
+        name, phone, pass,
+        plan: "None",
+        balance: 0,
+        refCode: myRefCode,
+        referredBy: referredBy || "",
+        lastSpinDate: "",
+        createdAt: serverTimestamp()
+      });
+
+      localStorage.setItem("uraan_user_phone", phone);
+      alert("Account kamyabi se ban gaya!");
+      await loadUserDashboard(phone);
+    };
+
+    window.handleLogin = async (e) => {
+      e.preventDefault();
+      const phone = document.getElementById("loginPhone").value.trim();
+      const pass = document.getElementById("loginPass").value.trim();
+
+      const snap = await getDoc(doc(db, "users", phone));
+      if (!snap.exists() || snap.data().pass !== pass) {
+        alert("Ghalat mobile number ya password!");
+        return;
+      }
+
+      localStorage.setItem("uraan_user_phone", phone);
+      await loadUserDashboard(phone);
+    };
+
+    async function loadUserDashboard(phone) {
+      const snap = await getDoc(doc(db, "users", phone));
+      if (!snap.exists()) return;
+      currentUser = snap.data();
+
+      document.getElementById("authSection").classList.add("hidden-sec");
+      document.getElementById("adminDashboard").classList.add("hidden-sec");
+      document.getElementById("userDashboard").classList.remove("hidden-sec");
+      document.getElementById("logoutBtn").classList.remove("hidden-sec");
+
+      document.getElementById("dashUserName").innerText = currentUser.name;
+      document.getElementById("dashUserPhone").innerText = currentUser.phone;
+      document.getElementById("dashBalance").innerText = currentUser.balance || 0;
+      document.getElementById("dashRefCode").innerText = currentUser.refCode;
+      document.getElementById("dashPlanBadge").innerText =
+        currentUser.plan && currentUser.plan !== "None" ? currentUser.plan + " Plan ✓" : "No Active Plan";
+
+      loadUserDeposits();
+      loadCatalogAndTraining();
+    }
+
+    window.logoutUser = () => {
+      localStorage.removeItem("uraan_user_phone");
+      currentUser = null;
+      location.reload();
+    };
+
+    window.showUserTab = (tabId) => {
+      document.querySelectorAll(".u-panel").forEach(p => p.classList.add("hidden-sec"));
+      document.getElementById(tabId).classList.remove("hidden-sec");
+      document.querySelectorAll(".u-tab").forEach(b => {
+        b.classList.remove("bg-emerald-600", "text-white");
+        b.classList.add("text-gray-600");
+      });
+      event.target.classList.add("bg-emerald-600", "text-white");
+      event.target.classList.remove("text-gray-600");
+    };
+
+    window.selectPlan = (name, amount) => {
+      document.getElementById("depPlan").value = name;
+      document.getElementById("depAmount").value = amount;
+      alert(name + " Plan (" + amount + " PKR) select ho gaya! Neeche JazzCash payment details bhar dein.");
+    };
+
+    window.copyJazzCash = () => {
+      navigator.clipboard.writeText("03709209740");
+      alert("JazzCash Number (03709209740) copy ho gaya!");
+    };
+
+    window.copyRefLink = () => {
+      const link = window.location.origin + window.location.pathname + "?ref=" + currentUser.refCode;
+      navigator.clipboard.writeText(link);
+      alert("Aapka Referral Link copy ho gaya:\n" + link);
+    };
+
+    function compressImageToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+          const img = new Image();
+          img.src = event.target.result;
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxW = 600;
+            const scale = maxW / img.width;
+            canvas.width = maxW;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.65));
+          };
+        };
+        reader.onerror = reject;
+      });
+    }
+
+    window.submitDeposit = async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("depSubmitBtn");
+      btn.disabled = true;
+      btn.innerText = "Submitting...";
+
+      try {
+        const file = document.getElementById("depScreenshot").files[0];
+        const screenshotBase64 = await compressImageToBase64(file);
+
+        await addDoc(collection(db, "deposits"), {
+          userPhone: currentUser.phone,
+          userName: currentUser.name,
+          plan: document.getElementById("depPlan").value,
+          amount: Number(document.getElementById("depAmount").value),
+          senderName: document.getElementById("depSenderName").value.trim(),
+          senderPhone: document.getElementById("depSenderPhone").value.trim(),
+          tid: document.getElementById("depTid").value.trim(),
+          screenshot: screenshotBase64,
+          status: "Pending",
+          createdAt: serverTimestamp()
+        });
+
+        alert("Payment proof submit ho gaya! Admin verification ke baad aapka plan active ho jayega.");
+        e.target.reset();
+        loadUserDeposits();
+      } catch (err) {
+        alert("Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Submit Payment Proof";
+      }
+    };
+
+    async function loadUserDeposits() {
+      const q = query(collection(db, "deposits"), where("userPhone", "==", currentUser.phone));
+      const snap = await getDocs(q);
+      const box = document.getElementById("userDepositsList");
+      if (snap.empty) {
+        box.innerHTML = "<p class='text-gray-400'>Abhi tak koi deposit request nahi bheji gayi.</p>";
+        return;
+      }
+      box.innerHTML = "";
+      snap.forEach(d => {
+        const item = d.data();
+        const badgeColor = item.status === "Approved" ? "bg-emerald-100 text-emerald-800" :
+                           item.status === "Rejected" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-800";
+        box.innerHTML += `
+          <div class="p-3 border rounded-xl flex justify-between items-center">
+            <div>
+              <p class="font-bold text-gray-800">${item.plan} Plan — Rs. ${item.amount}</p>
+              <p class="text-[11px] text-gray-500">TID: ${item.tid}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full font-bold text-[11px] ${badgeColor}">${item.status}</span>
+          </div>
+        `;
+      });
+    }
+
+    async function loadCatalogAndTraining() {
+      const prodSnap = await getDocs(collection(db, "products"));
+      const pBox = document.getElementById("productsList");
+      pBox.innerHTML = prodSnap.empty ? "<p class='text-xs text-gray-400'>Jald naye products add kiye jayenge.</p>" : "";
+      prodSnap.forEach(docSnap => {
+        const p = docSnap.data();
+        pBox.innerHTML += `
+          <div class="bg-white p-4 rounded-2xl border shadow-sm space-y-2">
+            ${p.img ? `<img src="${p.img}" class="w-full h-36 object-cover rounded-xl" />` : ""}
+            <h4 class="font-bold text-sm">${p.title}</h4>
+            <p class="text-emerald-700 font-extrabold text-sm">Wholesale: Rs. ${p.price}</p>
+            <p class="text-xs text-gray-600">${p.desc}</p>
+            <button onclick="navigator.clipboard.writeText('${p.title} - Rs.${p.price}: ${p.desc}'); alert('Product details copied!');"
+              class="w-full bg-teal-600 text-white text-xs font-bold py-2 rounded-lg">Copy Details to Resell</button>
+          </div>
+        `;
+      });
+
+      const resSnap = await getDocs(collection(db, "resources"));
+      const tBox = document.getElementById("trainingList");
+      const gBox = document.getElementById("extraGamesList");
+      tBox.innerHTML = "";
+      gBox.innerHTML = "";
+      resSnap.forEach(docSnap => {
+        const r = docSnap.data();
+        const card = `
+          <div class="bg-white p-4 rounded-xl border shadow-sm flex justify-between items-center">
+            <div>
+              <h4 class="font-bold text-sm">${r.title}</h4>
+              <p class="text-xs text-gray-500">${r.desc || ""}</p>
+            </div>
+            <a href="${r.link}" target="_blank" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Open</a>
+          </div>
+        `;
+        if (r.type === "game") gBox.innerHTML += card;
+        else tBox.innerHTML += card;
+      });
+      if (!tBox.innerHTML) tBox.innerHTML = "<p class='text-xs text-gray-400'>Training lessons jald upload honge.</p>";
+    }
+
+    window.playLuckySpin = async () => {
+      if (!currentUser.plan || currentUser.plan === "None") {
+        alert("Spin khelne ke liye pehle koi Plan activate karein!");
+        return;
+      }
+      const today = new Date().toISOString().split("T")[0];
+      if (currentUser.lastSpinDate === today) {
+        alert("Aap aaj ka spin khel chuke hain! Kal dobara try karein.");
+        return;
+      }
+
+      const rewards = [5, 10, 15, 20, 25, 50];
+      const won = rewards[Math.floor(Math.random() * rewards.length)];
+      const newBal = (currentUser.balance || 0) + won;
+
+      await updateDoc(doc(db, "users", currentUser.phone), {
+        balance: newBal,
+        lastSpinDate: today
+      });
+
+      currentUser.balance = newBal;
+      currentUser.lastSpinDate = today;
+      document.getElementById("dashBalance").innerText = newBal;
+      document.getElementById("spinResultText").innerText = "+Rs. " + won + " 🎉";
+      alert("Mubarak ho! Aapne Rs. " + won + " jeete hain!");
+    };
+
+    window.openAdminPrompt = () => {
+      const pin = prompt("Admin Secret PIN darj karein:");
+      if (pin === ADMIN_PIN) {
+        document.getElementById("authSection").classList.add("hidden-sec");
+        document.getElementById("userDashboard").classList.add("hidden-sec");
+        document.getElementById("adminDashboard").classList.remove("hidden-sec");
+        loadAdminDeposits();
+      } else if (pin !== null) {
+        alert("Ghalat Admin PIN!");
+      }
+    };
+
+    window.closeAdmin = () => {
+      document.getElementById("adminDashboard").classList.add("hidden-sec");
+      if (currentUser) {
+        document.getElementById("userDashboard").classList.remove("hidden-sec");
+      } else {
+        document.getElementById("authSection").classList.remove("hidden-sec");
+      }
+    };
+
+    window.showAdminTab = (tabId) => {
+      document.querySelectorAll(".a-panel").forEach(p => p.classList.add("hidden-sec"));
+      document.getElementById(tabId).classList.remove("hidden-sec");
+      document.querySelectorAll(".a-tab").forEach(b => {
+        b.classList.remove("bg-gray-900", "text-white");
+        b.classList.add("text-gray-600");
+      });
+      event.target.classList.add("bg-gray-900", "text-white");
+      event.target.classList.remove("text-gray-600");
+    };
+
+    window.viewScreenshot = (src) => {
+      document.getElementById("modalImgSrc").src = src;
+      document.getElementById("imgModal").classList.remove("hidden-sec");
+    };
+
+    async function loadAdminDeposits() {
+      const snap = await getDocs(collection(db, "deposits"));
+      const box = document.getElementById("adminDepositsList");
+      if (snap.empty) {
+        box.innerHTML = "<p class='text-xs text-gray-500'>Koi deposit request maujood nahi.</p>";
+        return;
+      }
+      box.innerHTML = "";
+      snap.forEach(docSnap => {
+        const d = docSnap.data();
+        const id = docSnap.id;
+        box.innerHTML += `
+          <div class="bg-white p-4 rounded-2xl border shadow-sm space-y-2">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="font-bold text-sm">${d.userName} (${d.userPhone})</p>
+                <p class="text-xs text-emerald-700 font-bold">Plan: ${d.plan} — Rs. ${d.amount}</p>
+                <p class="text-xs text-gray-600">Sender: ${d.senderName} (${d.senderPhone})</p>
+                <p class="text-xs font-mono bg-gray-100 px-2 py-0.5 rounded inline-block mt-1">TID: ${d.tid}</p>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${
+                d.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' :
+                d.status === 'Rejected' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'
+              }">${d.status}</span>
+            </div>
+
+            ${d.screenshot ? `
+              <button onclick="viewScreenshot('${d.screenshot}')" class="text-xs text-blue-600 underline font-semibold">
+                📷 View Payment Screenshot
+              </button>
+            ` : ""}
+
+            ${d.status === "Pending" ? `
+              <div class="flex gap-2 pt-2">
+                <button onclick="verifyDeposit('${id}', '${d.userPhone}', '${d.plan}', 'Approved')"
+                  class="flex-1 bg-emerald-600 text-white text-xs font-bold py-2 rounded-lg">Approve</button>
+                <button onclick="verifyDeposit('${id}', '${d.userPhone}', '${d.plan}', 'Rejected')"
+                  class="flex-1 bg-red-500 text-white text-xs font-bold py-2 rounded-lg">Reject</button>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      });
+    }
+
+    window.verifyDeposit = async (depId, userPhone, planName, status) => {
+      await updateDoc(doc(db, "deposits", depId), { status });
+
+      if (status === "Approved") {
+        const userRef = doc(db, "users", userPhone);
+        const userSnap = await getDoc(userRef);
+        if (userSnap.exists()) {
+          const uData = userSnap.data();
+          await updateDoc(userRef, { plan: planName });
+
+          if (uData.referredBy) {
+            const refQ = query(collection(db, "users"), where("refCode", "==", uData.referredBy));
+            const refSnap = await getDocs(refQ);
+            const bonus = planName === "Pro" ? 400 : planName === "Standard" ? 250 : 100;
+            refSnap.forEach(async (rDoc) => {
+              const curBal = rDoc.data().b
